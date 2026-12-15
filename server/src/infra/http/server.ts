@@ -9,6 +9,7 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod'
 import { env } from '@/env'
+import { createLinkRoute } from '@/infra/http/routes/create-link'
 
 const server = fastify()
 
@@ -48,6 +49,8 @@ server.register(fastifySwaggerUi, {
 })
 
 server.get('/health', async () => ({ status: 'ok' }))
+
+server.register(createLinkRoute)
 
 server.listen({ port: env.PORT, host: '0.0.0.0' }).then(() => {
   console.log(`HTTP Server running on port ${env.PORT}`)
