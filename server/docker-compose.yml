@@ -11,6 +11,40 @@ services:
     volumes:
       - pg-data:/var/lib/postgresql/data
       - ./docker:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U docker -d brevly']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional: run the whole API in containers with `docker compose --profile app up -d --build`
+  migrate:
+    profiles: [app]
+    build:
+      context: .
+      target: build
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://docker:docker@pg:5432/brevly
+    command: npm run db:migrate
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  app:
+    profiles: [app]
+    build:
+      context: .
+      target: runtime
+    container_name: brevly-api
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://docker:docker@pg:5432/brevly
+    ports:
+      - '3333:3333'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   pg-data:
