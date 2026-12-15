@@ -1,0 +1,16 @@
+services:
+  pg:
+    image: postgres:17-alpine
+    container_name: brevly-pg
+    ports:
+      - '5432:5432'
+    environment:
+      - POSTGRES_USER=docker
+      - POSTGRES_PASSWORD=docker
+      - POSTGRES_DB=brevly
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./docker:/docker-entrypoint-initdb.d
+
+volumes:
+  pg-data:
